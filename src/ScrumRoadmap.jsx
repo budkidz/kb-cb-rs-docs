@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const team = {
   A: { name: "Dev A", role: "Backend & ML Engineer", color: "#a3e635", bg: "#1a2e1a" },
@@ -118,10 +118,18 @@ export default function ScrumRoadmap() {
   const [activeFilter, setActiveFilter] = useState("ALL");
   const [expandedSprint, setExpandedSprint] = useState(0);
   const [taskStates, setTaskStates] = useState(() => {
+    try {
+      const saved = localStorage.getItem("scrumTaskStates");
+      if (saved) return JSON.parse(saved);
+    } catch (_) {}
     const s = {};
     sprints.forEach(sp => sp.tasks.forEach(t => { s[t.id] = "todo"; }));
     return s;
   });
+
+  useEffect(() => {
+    localStorage.setItem("scrumTaskStates", JSON.stringify(taskStates));
+  }, [taskStates]);
 
   const statuses = ["todo", "in-progress", "done"];
   const statusLabels = { todo: "To Do", "in-progress": "In Progress", done: "Done ✓" };
